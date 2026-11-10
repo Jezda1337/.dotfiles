@@ -9,6 +9,17 @@ vim.pack.add {
 }
 
 
+-- disable sql default mappings in insert mode
+-- imap <RIGTH> -> i  <Right>     *@<C-R>=sqlcomplete#DrillIntoTable()<CR>
+vim.api.nvim_create_autocmd("FileType", {
+    pattern = "sql",
+    callback = function()
+        pcall(vim.keymap.del, 'i', '<Right>', { buffer = true })
+        pcall(vim.keymap.del, 'i', '<Left>', { buffer = true })
+    end,
+})
+
+
 local sl = "%F%h%m%r%=%c,%l/%L %P"
 
 local function float_term(cmd, scale)
@@ -232,6 +243,7 @@ local gs = require "gitsigns"
 
 gs.setup {
     current_line_blame_formatter = "  <author> • <author_time:%d-%m-%Y> • <summary>",
+    max_file_length = 50000,
 }
 
 local function map(mode, l, r, opts)
@@ -260,6 +272,7 @@ vim.o.ts = 4
 vim.o.sts = 4
 vim.o.et = true
 vim.o.wrap = false
+vim.o.conceallevel = 2
 -- vim.opt.listchars = { space = "⋅", trail = "⋅", tab = "  ↦" }
 
 vim.wo.number = true

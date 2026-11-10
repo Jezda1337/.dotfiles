@@ -61,10 +61,19 @@ hl.config({
 
 	decoration = {
 		rounding = 0,
-		rounding_power = 0,
+		rounding_power = 1.00,
 		dim_inactive = true,
 		dim_strength = 0.5,
 		dim_special = 0,
+
+        wobble = {
+            enabled = false,
+            intensity = 0.3,
+        },
+
+        motion_blur = {
+            enabled = false,
+        },
 	},
 
 	binds = {

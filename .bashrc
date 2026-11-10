@@ -25,6 +25,10 @@ PS1='[\u@\h \W]\$ '
 
 alias igor='eval "$(ssh-agent -s)" && ssh-add ~/.ssh/eventpage'
 alias radoje33='eval "$(ssh-agent -s)" && ssh-add ~/.ssh/radoje33'
+alias exposeme="curl ifconfig.me"
+copy() {
+    pbcopy 2>/dev/null || wl-copy 2>/dev/null
+}
 
 export PATH="$PATH:/home/radoje/pkgs/alacritty/target/release:/home/radoje/pkgs/grim/build:/home/radoje/pkgs/yazi/target/release:/home/radoje/go/bin:$HOME/pkgs/eww/target/release/:$HOME/.local/bin/:$HOME/bin/"
 export PATH="$PATH:/usr/lib/qt6/bin" # qmlls lsp
@@ -48,21 +52,6 @@ alias wow="WINEPREFIX=~/.wine-wow WINEESYNC=1 WINEFSYNC=1 DXVK_HUD=0 wine /home/
 # exports
 export BROWSER="zen-browser"
 export EDITOR="nvim"
-
-function yy() {
-  local tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
-  yazi "$@" --cwd-file="$tmp"
-  if cwd="$(cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
-    cd -- "$cwd"
-  fi
-  rm -f -- "$tmp"
-}
-
-function gc() {
- output=$(ollama run qwen2.5-coder:32b "Suggest commit messages for this changes: $(git diff)")
- echo "$output"
- echo "$output" | wl-copy
-}
 
 # pnpm
 export PNPM_HOME='/home/radoje/.local/share/pnpm'
