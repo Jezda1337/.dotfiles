@@ -1,4 +1,4 @@
-@import "flexoki";
+@import "gruber-darker";
 
 * {
   all: unset;
@@ -6,20 +6,20 @@
 }
 
 .main {
-  background: $flexoki-black;
+  background: $background;
   font-size: 14px;
   font-weight: bold;
   padding: 2px 5px;
-  color: $flexoki-paper;
+  color: $url_color;
 }
 
 .bar {
   border-top-left-radius: 10px;
   border-bottom-left-radius: 10px;
-  background: $flexoki-black;
-  border-left: 2px solid $flexoki-paper;
-  border-top: 2px solid $flexoki-paper;
-  border-bottom: 2px solid $flexoki-paper;
+  // background: $color1;
+  // border-left: 2px solid $flexoki-paper;
+  // border-top: 2px solid $flexoki-paper;
+  // border-bottom: 2px solid $flexoki-paper;
 }
 
 .bar_box {
@@ -30,24 +30,20 @@
 }
 
 .a_btn {
-  background-color: $flexoki-black;
   padding: 0px 10px;
   border-radius: 2px;
 }
 .key_layout_btn {
-  background-color: $flexoki-black;
-  // padding: 0px 10px;
   border-radius: 2px;
 }
 
 .workspace-entry {
-  color: $flexoki-50;
-  opacity: 0.7;
+  opacity: 1;
   padding: 0 2.5px;
 }
 
 .current {
-  color: $flexoki-paper;
+  color: $cursor;
   opacity: 1;
 }
 
@@ -57,27 +53,28 @@
   min-height: 20px;
   min-width: 20px;
   border-radius: 100px;
-  border: 2px solid $flexoki-blue-600;
+  border: 2px solid $color3;
 }
+
 .vol-controller {
   transition: opacity 0.2s ease-out;
   scale {
     padding: 0 5px;
     trough {
-      background: $flexoki-cyan-400;
+      background: $color4;
       min-height: 8px;
       border-radius: 92px;
       highlight {
         border-radius: 90px;
-        background-color: $flexoki-blue-600;
+        background: $color0;
       }
     }
   }
 }
 
 .notify_popup {
-  background: $flexoki-black;
-  border: 2px solid $flexoki-paper;
+  // background: $flexoki-black;
+  // border: 2px solid $flexoki-paper;
   border-radius: 16px;
 }
 .notify_icon {
@@ -88,16 +85,16 @@
 }
 
 .ping_gw.online {
-  color: $flexoki-green-600;
+  color: $color2;
 }
 .ping_gw.offline {
-  color: $flexoki-orange-600;
+  color: $color1;
 }
 
 menu {
   padding: 5px;
-  background: $flexoki-black;
-  color: #fff;
+  background: $background;
+  color: $foreground;
   border-radius: 4px;
 
   menuitem {
@@ -106,17 +103,17 @@ menu {
     font-size: 12px;
   }
   menuitem:hover {
-    background-color: $flexoki-paper;
-    color: $flexoki-black;
+    background: $foreground;
+    color: $background;
   }
 }
 
 .on {
-  color: #52b670;
+  color: $color2;
 }
 .off {
-  color: #808080;
+  color: $foreground;
 }
 .paused {
-  color: #ffa500;
+  color: $color3;
 }

@@ -149,6 +149,7 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("Telegram"))
 hl.bind("ALT + SHIFT + 1", hl.dsp.exec_cmd(scripts .. "screenshot.sh" .. " area"))
 hl.bind("ALT + SHIFT + 2", hl.dsp.exec_cmd(scripts .. "screenshot.sh" .. " monitor"))
 hl.bind("ALT + V", hl.dsp.exec_cmd("cliphist list | rofi -dmenu | cliphist decode | wl-copy"))
+hl.bind(mainMod .. " + SHIFT + G", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/fix-text"))
 
 -- hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 -- hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
@@ -345,4 +346,13 @@ hl.window_rule({
 	match = {
 		class = "^(feh)$",
 	},
+})
+
+hl.window_rule({
+    name = "floating little zen",
+    float = true,
+    center = true,
+    match = {
+        title = "Little Zen"
+    }
 })

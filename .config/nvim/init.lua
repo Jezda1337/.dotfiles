@@ -4,7 +4,6 @@ vim.pack.add {
     { src = "https://github.com/neovim/nvim-lspconfig" },
     { src = "https://github.com/lewis6991/gitsigns.nvim" },
     { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
-    { src = "https://github.com/stevearc/conform.nvim" },
     -- { src = "https://github.com/jezda1337/nvim-html-css" },
 }
 
@@ -62,11 +61,12 @@ vim.cmd "packadd nohlsearch"
 vim.cmd "packadd nvim.undotree"
 vim.cmd "packadd cfilter"
 vim.cmd "packadd nvim.difftool"
+vim.cmd "packadd matchit"
 
 -- colors
 vim.cmd [[colorscheme gruber-darker]]
--- vim.api.nvim_set_hl(0, "Normal", { bg = "#000000" })
--- vim.api.nvim_set_hl(0, "NormalNC", { bg = "#181818" })
+vim.api.nvim_set_hl(0, "Normal", { bg = "#000000" })
+vim.api.nvim_set_hl(0, "NormalNC", { bg = "#181818" })
 -- vim.api.nvim_set_hl(0, "NormalFloat", { bg = "#000000" })
 vim.api.nvim_set_hl(0, "PmenuSel", { fg = "#ffdd33", bg = "#453d41" })
 -- vim.api.nvim_set_hl(0, "PmenuKind", { fg = "#9e95c7" })
@@ -76,32 +76,35 @@ vim.api.nvim_set_hl(0, "PmenuKindSel", { fg = "#95a99f", bg = "#453d41" })
 -- vim.api.nvim_set_hl(0, "NormalNC", { bg = "None" })
 -- vim.api.nvim_set_hl(0, "NormalFloat", { bg = "None" })
 
-require("html-css").setup {
-    enable_on = { "html", "htmlangular" },
-    lsp = { enable = true },
-    handlers = {
-        definition = { bind = "gD" },
-        hover = {
-            bind = "K",
-            wrap = true,
-            position = "cursor",
+local ok, html_css_plugin = pcall(require, "html-css")
+if ok then
+    html_css_plugin.setup {
+        enable_on = { "html", "htmlangular", "htmldjango", "blade", "php" },
+        lsp = { enable = true },
+        handlers = {
+            -- definition = { bind = "gD" },
+            -- hover = {
+            --     bind = "K",
+            --     wrap = true,
+            --     position = "cursor",
+            -- },
         },
-    },
-    notify = true,
-    peek = {
-        enabled = true,
-        position = "cursor",
-        width = 0.3,
-        height = 0.2,
-    },
-    documentation = {
-        auto_show = true,
-    },
-    style_sheets = {
-        "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
-        "https://cdnjs.cloudflare.com/ajax/libs/bulma/1.0.3/css/bulma.min.css",
-    },
-}
+        notify = true,
+        peek = {
+            enabled = true,
+            position = "cursor",
+            width = 0.3,
+            height = 0.2,
+        },
+        documentation = {
+            auto_show = true,
+        },
+        style_sheets = {
+            -- "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
+            -- "https://cdnjs.cloudflare.com/ajax/libs/bulma/1.0.3/css/bulma.min.css",
+        },
+    }
+end
 
 -- experimental feature
 require("vim._core.ui2").enable {
@@ -203,23 +206,6 @@ ts.install {
 --         }
 --     end,
 -- })
-require("conform").setup {
-    formatters_by_ft = {
-        javascript = { "prettierd", "prettier", stop_after_first = true },
-        javascriptreact = { "prettierd", "prettier", stop_after_first = true },
-        typescript = { "prettierd", "prettier", stop_after_first = true },
-        typescriptreact = { "prettierd", "prettier", stop_after_first = true },
-        vue = { "prettierd", "prettier", stop_after_first = true },
-        astro = { "prettierd", "prettier", stop_after_first = true },
-        htmlangular = { "prettierd", "prettier", stop_after_first = true },
-        json = { "prettierd", "prettier", stop_after_first = true },
-        markdown = { "prettierd", "prettier", stop_after_first = true },
-        lua = { "stylua" },
-    },
-    default_format_opts = {
-        lsp_format = "fallback",
-    },
-}
 
 local hover = vim.lsp.buf.hover
 ---@diagnostic disable-next-line: duplicate-set-field
@@ -257,12 +243,16 @@ map("n", "N", "Nzz")
 local console_log_macro = vim.api.nvim_replace_termcodes('yoconsole.log("")<Esc>bllhpla, <Esc>p<Esc>', true, true, true)
 vim.fn.setreg("l", console_log_macro)
 
+-- vim.g.loaded_netrw = 1
+-- vim.g.loaded_netrwPlugin = 1
 vim.g.netrw_banner = 0
 vim.g.netrw_browse_split = 0
 vim.g.netrw_altv = 1
 vim.g.netrw_liststyle = 1
 vim.g.netrw_sort_by = "extend"
 vim.g.netrw_bufsettings = "noma nomod nu nobl nowrap ro rnu"
+vim.g.netrw_keepdir = 0 -- keep curr dir and browser dir synced and avoid move files err
+vim.g.netrw_localcopydircmd = "cp -r" -- enable recursive copy of dirs
 
 vim.g.mapleader = ";"
 vim.g.maplocalleader = ";"
@@ -273,6 +263,7 @@ vim.o.sts = 4
 vim.o.et = true
 vim.o.wrap = false
 vim.o.conceallevel = 2
+vim.o.concealcursor = ""
 -- vim.opt.listchars = { space = "⋅", trail = "⋅", tab = "  ↦" }
 
 vim.wo.number = true
@@ -281,7 +272,6 @@ vim.wo.signcolumn = "yes"
 vim.o.mouse = "a"
 vim.o.iskeyword = "@,48-57,_,192-255"
 
--- vim.o.formatexpr = "v:lua.require'conform'.formatexpr()"
 vim.o.foldmethod = "expr"
 vim.o.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 vim.o.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
@@ -317,7 +307,7 @@ vim.o.pummaxwidth = 80
 -- autocomplete end
 vim.o.wildmode = "longest:full,full"
 vim.o.wildoptions = "pum,fuzzy"
-vim.o.winborder = "single"
+vim.o.winborder = "solid"
 vim.o.ex = true
 vim.o.statusline = sl
 vim.o.ruler = false
@@ -329,7 +319,10 @@ vim.opt.path:append "**"
 vim.opt.path:append "."
 
 -- helpful for :find command, :find command won't look for this dirs
-vim.opt.wildignore:append { "*/node_modules/*,*/.history/*,*/dist/*,*/.git/*" }
+vim.opt.wildignore:append("*/node_modules/*")
+vim.opt.wildignore:append("*/.history/*")
+vim.opt.wildignore:append("*/dist/*")
+vim.opt.wildignore:append("*/.git/**")
 
 if vim.fn.executable "rg" == 1 then
     vim.o.grepprg = "rg --vimgrep --smart-case --hidden --glob=!.git"
@@ -432,7 +425,8 @@ autocmd("FileType", {
     group = augroup("CSS", { clear = true }),
     pattern = { "css", "scss", "less", "sass" },
     callback = function()
-        vim.opt_local.formatoptions:remove { "r", "o" }
+        -- vim.opt_local.formatoptions:remove("r")
+        -- vim.opt_local.formatoptions:remove("o")
     end,
 })
 
@@ -674,10 +668,13 @@ map("n", "<leader>G", function()
         if not input or input == "" then
             return
         end
-        vim.cmd("silent grep! " .. vim.fn.escape(input, "|%#"))
+        vim.cmd("silent grep! " .. vim.fn.escape(input, "|%#/"))
         vim.cmd "botright cwindow"
     end)
 end, { desc = "Grep with input prompt" })
+
+-- local helper script for calling LLM to fix selected text grammar
+map("v", "<leader>F", ":!fix-text --stdin<CR>", { desc = "Fix English" })
 
 -- move block of code
 map("v", "J", ":m '>+1<CR>gv==kgvo<esc>=kgvo")
