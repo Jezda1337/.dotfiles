@@ -254,6 +254,8 @@ vim.g.netrw_bufsettings = "noma nomod nu nobl nowrap ro rnu"
 vim.g.netrw_keepdir = 0 -- keep curr dir and browser dir synced and avoid move files err
 vim.g.netrw_localcopydircmd = "cp -r" -- enable recursive copy of dirs
 
+vim.g.have_nerd_font = true
+
 vim.g.mapleader = ";"
 vim.g.maplocalleader = ";"
 
@@ -284,7 +286,6 @@ vim.o.background = "dark"
 vim.o.ignorecase = true
 vim.o.smartcase = true
 vim.o.undofile = true
-vim.o.cursorline = true
 vim.o.cursorlineopt = "screenline,number"
 vim.o.inccommand = "split" -- Preview substitutions live, as you type!
 vim.o.updatetime = 250
@@ -356,17 +357,6 @@ vim.lsp.config("astro", { init_options = { typescript = { tsdk = ts_path } } })
 
 vim.lsp.enable { "lua_ls", "ts_ls", "html", "angular_ls", "gopls", "cssls", "astro", "ruff", "basedpyright" }
 
-autocmd({ "WinLeave" }, {
-    callback = function()
-        vim.opt_local.cursorline = false
-    end,
-})
-autocmd({ "WinEnter" }, {
-    callback = function()
-        vim.opt_local.cursorline = true
-    end,
-})
-
 -- autocmd("FileType", {
 --     pattern = "*",
 --     callback = function(args)
@@ -412,7 +402,7 @@ autocmd("FileType", {
     group = augroup("javascript", { clear = true }),
     pattern = "javascript",
     desc = "Set tab spacing to 2 in js",
-    callback = function(args)
+    callback = function()
         vim.opt_local.sw = 2
         vim.opt_local.ts = 2
         vim.opt_local.sts = 2
@@ -543,6 +533,14 @@ vim.api.nvim_create_autocmd("LspAttach", {
                 callback = vim.lsp.buf.clear_references,
             })
         end
+
+        vim.api.nvim_create_autocmd("LspDetach", {
+          group = vim.api.nvim_create_augroup("lsp-detach", { clear = true }),
+          callback = function(event2)
+            vim.lsp.buf.clear_references()
+            vim.api.nvim_clear_autocmds { group = "lsp-highlight", buffer = event2.buf }
+          end,
+        })
 
         -- INLAY HINTS
         if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint, event.buf) then
