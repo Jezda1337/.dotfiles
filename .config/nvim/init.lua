@@ -4,6 +4,7 @@ vim.pack.add {
     { src = "https://github.com/neovim/nvim-lspconfig" },
     { src = "https://github.com/lewis6991/gitsigns.nvim" },
     { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
+    { src = "https://github.com/elkowar/yuck.vim" },
     -- { src = "https://github.com/jezda1337/nvim-html-css" },
 }
 
@@ -18,8 +19,8 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
-
-local sl = "%F%h%m%r%=%c,%l/%L %P"
+local sl = "%1*%F%h%m%r%=%c,%l/%L %P%*"
+-- vim.cmd[[hi User1 guifg=#F5F5F5]]
 
 local function float_term(cmd, scale)
     scale = scale or 0.9
@@ -355,7 +356,7 @@ vim.lsp.config("ts_ls", {
 })
 vim.lsp.config("astro", { init_options = { typescript = { tsdk = ts_path } } })
 
-vim.lsp.enable { "lua_ls", "ts_ls", "html", "angular_ls", "gopls", "cssls", "astro", "ruff", "basedpyright" }
+vim.lsp.enable { "lua_ls", "ts_ls", "html", "angular_ls", "gopls", "cssls", "astro", "ruff", "basedpyright", "clangd" }
 
 -- autocmd("FileType", {
 --     pattern = "*",
@@ -538,7 +539,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
           group = vim.api.nvim_create_augroup("lsp-detach", { clear = true }),
           callback = function(event2)
             vim.lsp.buf.clear_references()
-            vim.api.nvim_clear_autocmds { group = "lsp-highlight", buffer = event2.buf }
+            vim.api.nvim_clear_autocmds { group = "lsp-detach", buffer = event2.buf }
           end,
         })
 

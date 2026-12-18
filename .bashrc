@@ -52,6 +52,7 @@ alias wow="WINEPREFIX=~/.wine-wow WINEESYNC=1 WINEFSYNC=1 DXVK_HUD=0 wine /home/
 # exports
 export BROWSER="zen-browser"
 export EDITOR="nvim"
+export PATH="$PATH:/home/radoje/pkgs/zig-x86_64-linux-0.17.1/"
 
 # pnpm
 export PNPM_HOME='/home/radoje/.local/share/pnpm'

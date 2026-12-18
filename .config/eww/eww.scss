@@ -3,14 +3,20 @@
 * {
   all: unset;
   font-family: "JetBrains Mono Nerd Font Propo";
+  padding: 0;
+  margin: 0;
 }
 
-.main {
+.main, .calendar {
   background: $background;
   font-size: 14px;
   font-weight: bold;
   padding: 2px 5px;
   color: $foreground;
+}
+
+calendar:selected {
+  color: $cursor;
 }
 
 .bar {
@@ -56,17 +62,20 @@
   border: 2px solid $color3;
 }
 
+.pipe {
+  color: $color6;
+}
+
 .vol-controller {
   transition: opacity 0.2s ease-out;
   scale {
     padding: 0 5px;
     trough {
-      background: $color4;
-      min-height: 8px;
-      border-radius: 92px;
+      background: $background;
+      min-height: 17px;
+      border: 0.5px solid $color6;
       highlight {
-        border-radius: 90px;
-        background: $color0;
+        background: $color6;
       }
     }
   }
@@ -117,3 +126,17 @@ menu {
 .paused {
   color: $color3;
 }
+
+tooltip {
+  background: $background;
+  color: $cursor;
+  border-radius: 4px;
+}
+
+.warn {
+  color: $cursor;
+}
+.err {
+  color: $color1;
+}
+

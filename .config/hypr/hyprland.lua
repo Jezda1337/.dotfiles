@@ -15,7 +15,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd(scripts .. "xdg-desktop.sh")
 end)
 
-local terminal = "kitty"
+local terminal = os.getenv("HOME") .. "/.local/bin/kitty"
 local fileManager = "nautilus"
 local menu = "rofi -show drun"
 local winMenu = "rofi -show window"

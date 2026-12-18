@@ -1,23 +1,24 @@
 (defvar icons "/usr/share/icons/Papirus/16x16/apps/")
+(defvar mem_devider 1000000000)
 
 (defwidget main []
   (centerbox :orientation "h"
-     (workspaces)
-     (window_w)
-     (clock)))
+    (workspaces)
+    (window_w)
+    (clock)))
 
 (deflisten workspaces :initial "[]" "./scripts/get-workspaces")
 (deflisten current_workspace :initial "1" "./scripts/get-active-workspace")
 (deflisten current_app :initial "[]" "./scripts/get-active-app")
 (defwidget workspaces []
   (eventbox :onscroll "./scripts/change-active-workspace {} ${current_workspace}" :class "workspaces-widget"
-     (box :space-evenly false :spacing 0
+    (box :space-evenly false :spacing 0
       (box :space-evenly false :spacing 0
-           (label :text "${workspaces}${current_workspace}" :visible false)
-           (for workspace in workspaces
-                 (eventbox :onclick "hyprctl dispatch 'hl.dsp.focus({ workspace = ${workspace.id} })'"
-                        (box :class "workspace-entry ${workspace.windows > 0 ? "occupied" : "empty"}"
-                                (label :text "${workspace.id}" :class "workspace-entry ${workspace.id == current_workspace ? "current" : ""}")))))
+        (label :text "${workspaces}${current_workspace}" :visible false)
+        (for workspace in workspaces
+          (eventbox :onclick "hyprctl dispatch 'hl.dsp.focus({ workspace = ${workspace.id} })'"
+            (box :class "workspace-entry ${workspace.windows > 0 ? "occupied" : "empty"}"
+              (label :text "${workspace.id}" :class "workspace-entry ${workspace.id == current_workspace ? "current" : ""}")))))
       (image :style "margin-left: 10px;" :path icons :icon current_app))))
 
 ;;(image :path "${icons+current_app}.svg")
@@ -27,8 +28,34 @@
 (deflisten window-title :initial "..." "./scripts/get-window-title")
 (defwidget window_w []
   (box))
-    ;;(label :text "${window-title}")
+;;(label :text "${window-title}")
 
+(defwidget cal-widget []
+  (box :class "cal"
+    (calendar
+      :day date-day
+      :month date-month
+      :year date-year
+    )
+  )
+)
+
+(defpoll date-day   :interval "1h" "date +%d")
+(defpoll date-month :interval "1h" "date +%m")
+(defpoll date-year  :interval "1h" "date +%Y")
+(defwindow calendar
+  :monitor 0
+  :geometry (geometry :x "320px"
+    :y "10px"
+    :width "250px"
+    :height "220px"
+    :anchor "b r")
+
+  :stacking "overlay"
+  :focusable false
+  :exclusive false
+  (cal-widget)
+)
 
 
 (defpoll time :interval "0.01s"
@@ -38,34 +65,38 @@
 (defvar timer_state "off")
 (defwidget clock []
   (box :space-evenly false :halign "end" :spacing 10
-     (eventbox :cursor "pointer"
-       (button
-         :onclick "./scripts/timer toggle"
-         :onrightclick "./scripts/timer reset"
-         :class "${timer_state == "on" ? "on" : timer_state == "paused" ? "paused" : "off"}"
-         (label :text "${timer}")))
+    (eventbox :cursor "pointer"
+      (button
+        :onclick "./scripts/timer toggle"
+        :onrightclick "./scripts/timer reset"
+        :class "${timer_state == "on" ? "on" : timer_state == "paused" ? "paused" : "off"}"
+        (label :text "${timer}")))
 
-
-     (label :text "|")
-     (box :spacing 10 :space-evenly false
-       (label :class "ping_gw ${PING_GW}"
-         :text PING_GW)
-       (label :text "|"))
-
-     (eventbox :cursor "pointer"
-      (button :onclick "eww update bar_rev=true"
-           (label :text "${time}")))
-     (key_layout)
-     (sound)
-     (macak)
-     (systray :icon-size 16 :spacing 6 :prepend-new true)))
+    (label :class "pipe" :text "|")
+    (box :spacing 0 :orientation "v" :class "${floor(EWW_RAM.used_mem / mem_devider) >= 25 ? 'err' : floor(EWW_RAM.used_mem / mem_devider) >= 16 ? 'warn' : ''}" :tooltip "${floor(EWW_RAM.used_mem_perc)}%"
+      (label :text " ${floor(EWW_RAM.used_mem / mem_devider)}/${floor(EWW_RAM.total_mem / mem_devider)} GB")
+    )
+    (label :class "pipe" :text "|")
+    (box :spacing 10 :space-evenly false (label :class "ping_gw ${PING_GW}" :text PING_GW))
+    (label :class "pipe" :text "|")
+    (eventbox :cursor "pointer" (button :onclick "eww open --toggle calendar" (label :text "${time}"))) 
+    (label :class "pipe" :text "|")
+    (key_layout)
+    ;;(label :class "pipe" :text "|")
+    ;;(weather)
+    (label :class "pipe" :text "|")
+    (sound)
+    (label :class "pipe" :text "|")
+    (macak)
+    (label :class "pipe" :text "|")
+    (systray :icon-size 16 :spacing 6 :prepend-new true)))
 
 
 
 (defpoll WEATHER :interval "30m" `curl https://wttr.in/Bajina-Basta?format=2`)
 (defwidget weather []
   (box
-     (label :text "Бајина Башта ${WEATHER}")))
+    (label :text "Бајина Башта ${WEATHER}")))
 
 
 
@@ -76,29 +107,24 @@
 (deflisten var_key_layout :initial "English (US)" "./scripts/get-key-layout")
 (defwidget key_layout []
   (eventbox :cursor "pointer"
-     :onclick "hyprctl switchxkblayout current next"
-     :tooltip "${var_key_layout == "en" ? "English (US)" : "Serbian"}"
-     (label
-      :width 30
-      :class "key_layout_btn"
-         :text "| ${var_key_layout} 󰥻 |")))
-
-
+    :onclick "hyprctl switchxkblayout current next"
+    :tooltip "${var_key_layout == "en" ? "English (US)" : "Serbian"}"
+    (label :class "key_layout_btn" :text "󰥻 ${var_key_layout}")))
 
 
 (defwidget macak []
   (eventbox :onclick "scripts/macak" :valign "center" :cursor "pointer"
-     (box :class "macak" :tooltip "Маћак" :style "background-image: url('/home/radoje/.dotfiles/.config/eww/macak')")))
+    (box :class "macak" :tooltip "Маћак" :style "background-image: url('/home/radoje/.dotfiles/.config/eww/macak')")))
 
 
 
 (defwindow main
   :monitor 0
   :geometry (geometry :x "0%"
-             :y "0"
-             :width "100%"
-             :height "15px"
-             :anchor "bottom center")
+    :y "0"
+    :width "100%"
+    :height "15px"
+    :anchor "bottom center")
   :stacking "fg"
   :exclusive true
   (main))
@@ -108,24 +134,24 @@
 (defwindow bar
   :monitor 0
   :geometry (geometry
-             :x "0"
-             :y "0"
-             :width "0"
-             :height "100%"
-             :anchor "top right")
+    :x "0"
+    :y "0"
+    :width "0"
+    :height "100%"
+    :anchor "top right")
   :stacking "fg"
   :exclusive false
   (eventbox
-;;		:onhover "${eww} update bar_rev=true"
-;;    :onhoverlost "${eww} update bar_rev=false"
-     (revealer
+    ;;		:onhover "${eww} update bar_rev=true"
+    ;;    :onhoverlost "${eww} update bar_rev=false"
+    (revealer
       :transition "slideleft"
       :reveal bar_rev
       :duration "350ms"
       :class "bar_box"
       (box :valign "start"  :width 300
-           (button :width 30 :height 30 :onclick "eww update bar_rev=false" :halign "start"
-                 (label :class "lbl" :text ""))))))
+        (button :width 30 :height 30 :onclick "eww update bar_rev=false" :halign "start"
+          (label :class "lbl" :text ""))))))
 
 
 
@@ -136,23 +162,23 @@
 (defvar side_rev false)
 (defwidget sound []
   (eventbox
-     :onhover "eww update side_rev=true"
-     :onhoverlost "eww update side_rev=false"
-     :cursor "pointer"
-     (box :space-evenly "false" :class "vol-controller"
+    :onhover "eww update side_rev=true"
+    :onhoverlost "eww update side_rev=false"
+    :cursor "pointer"
+    (box :space-evenly "false" :class "vol-controller"
       (button  :onclick "pamixer -t"
-           (label :text "${vol == "muted" ? " Muted" : vol == 0 ? " Muted" : " ${vol}%"}"))
+        (label :text "${vol == "muted" ? " Muted" : vol == 0 ? " Muted" : " ${vol}%"}"))
 
       (revealer
-           :transition "slideleft"
-           :reveal side_rev
-           :duration "1000ms"
-           (scale
-                 :value vol
-                 :min 0
-                 :max 100
-                 :width 110
-                 :onchange "./scripts/set-volume {}")))))
+        :transition "slideleft"
+        :reveal side_rev
+        :duration "1000ms"
+        (scale
+          :value vol
+          :min 0
+          :max 100
+          :width 110
+          :onchange "./scripts/set-volume {}")))))
 
 
 
@@ -162,15 +188,15 @@
 
 ;; Generic notification widget
 (defwindow notify
-    :monitor 0
-    :geometry (geometry :x "0%"
-               :y "30px"
-               :width 300
-               :height 300
-               :anchor "bottom center")
-    :stacking "fg"
-    :exclusive false
-    (notify_widget))
+  :monitor 0
+  :geometry (geometry :x "0%"
+    :y "30px"
+    :width 300
+    :height 300
+    :anchor "bottom center")
+  :stacking "fg"
+  :exclusive false
+  (notify_widget))
 
 ;; Variables for notification content
 (defvar notify_icon "")
@@ -178,20 +204,20 @@
 
 ;; Generic notification widget
 (defwidget notify_widget []
-    (box :class "notify_popup"
-        (revealer
-            :transition "crossfade"
-            :reveal true
-            :duration "500ms"
-            (box
-                :space-evenly false
-                :orientation "v"
-                :valign "center"
-                :spacing 10
-                (label
-                    :class "notify_icon"
-                    :text notify_icon)
+  (box :class "notify_popup"
+    (revealer
+      :transition "crossfade"
+      :reveal true
+      :duration "500ms"
+      (box
+        :space-evenly false
+        :orientation "v"
+        :valign "center"
+        :spacing 10
+        (label
+          :class "notify_icon"
+          :text notify_icon)
 
-                (label
-                    :class "notify_label"
-                    :text notify_text)))))
+        (label
+          :class "notify_label"
+          :text notify_text)))))

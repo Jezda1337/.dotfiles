@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-source ./notify
-
 function get_volume_status() {
 	vol=$(pamixer --get-volume)
 	muted=$(pamixer --get-mute)
