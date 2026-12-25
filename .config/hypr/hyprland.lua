@@ -343,6 +343,7 @@ hl.window_rule({
 	name = "floating FEH image viewer",
 	float = true,
 	center = true,
+	size = { "monitor_w * 0.7", "monitor_h * 0.7" },
 	match = {
 		class = "^(feh)$",
 	},
